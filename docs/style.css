@@ -20,61 +20,42 @@ header {
   padding: 10px 14px; background: var(--panel);
   border-bottom: 1px solid #251c35;
 }
-.escenario {
-  position: relative; flex: 0 0 auto;
-  height: clamp(150px, 32vh, 320px);
-  display: grid; place-items: center; overflow: hidden;
-  background: radial-gradient(ellipse at 50% 100%, #1d1430 0%, var(--fondo) 70%);
-  border-bottom: 1px solid #251c35;
-  transition: height .3s ease;
-}
-.escenario.compacto { height: 90px; }
-.halo {
-  position: absolute; width: 62%; max-width: 320px; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle, rgba(242,160,176,.40), transparent 65%);
-  animation: halo 5s ease-in-out infinite;
-}
-.personaje {
-  position: relative; height: 94%; display: grid; place-items: center;
-  transform-origin: 50% 100%;
-  animation: respirar 4.5s ease-in-out infinite;
-}
-.personaje img {
-  height: 100%; max-width: 100%; object-fit: contain;
-  transform: scale(calc(1 + var(--voz, 0) * 0.05));
-  transition: transform .06s linear;
-  filter: drop-shadow(0 8px 18px rgba(199,125,255,.28));
-}
-.personaje.sin-imagen::after { content: "\273F"; font-size: 72px; color: var(--acento); }
-
-@keyframes respirar {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  50% { transform: translateY(-5px) scale(1.012, 1.02); }
-}
-@keyframes halo {
-  0%, 100% { opacity: .55; transform: scale(1); }
-  50% { opacity: .95; transform: scale(1.08); }
-}
-@keyframes pensar {
-  0%, 100% { transform: rotate(-1.5deg) translateY(0); }
-  50% { transform: rotate(1.5deg) translateY(-3px); }
-}
-@keyframes hablar {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-4px) scale(1.015); }
-}
-.escenario.pensando .personaje { animation: pensar 2.2s ease-in-out infinite; }
-.escenario.hablando .personaje { animation: hablar .55s ease-in-out infinite; }
-.escenario.hablando .halo { animation-duration: 1.3s; }
-
-@media (prefers-reduced-motion: reduce) {
-  .halo, .personaje, .escenario.pensando .personaje, .escenario.hablando .personaje { animation: none; }
-}
 .titulo { flex: 1; display: flex; flex-direction: column; }
 .titulo small { color: var(--suave); }
 header button {
   background: none; border: 0; font-size: 20px; cursor: pointer; color: var(--texto);
 }
+
+/* Escenario del avatar */
+.escenario {
+  --alto: clamp(150px, 32vh, 320px);
+  position: relative; flex: 0 0 auto; height: var(--alto);
+  display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 100%, #1d1430 0%, var(--fondo) 70%);
+  border-bottom: 1px solid #251c35;
+  transition: height .3s ease;
+}
+.escenario.compacto { --alto: 90px; }
+.halo {
+  position: absolute; width: 62%; max-width: 320px; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(242,160,176,.40), transparent 65%);
+  animation: halo 5s ease-in-out infinite;
+}
+.escenario.hablando .halo { animation-duration: 1.3s; }
+@keyframes halo {
+  0%, 100% { opacity: .55; transform: scale(1); }
+  50% { opacity: .95; transform: scale(1.08); }
+}
+.personaje { position: relative; display: grid; place-items: center; }
+.personaje canvas {
+  height: calc(var(--alto) * .96); width: calc(var(--alto) * .96);
+  -webkit-mask-image: linear-gradient(#000 80%, transparent);
+  mask-image: linear-gradient(#000 80%, transparent);
+}
+.personaje.sin-imagen::after { content: "\273F"; font-size: 72px; color: var(--acento); }
+@media (prefers-reduced-motion: reduce) { .halo { animation: none; } }
+
+/* Chat */
 main {
   flex: 1; overflow-y: auto; padding: 14px;
   display: flex; flex-direction: column; gap: 10px;
@@ -100,11 +81,3 @@ footer button {
   background: var(--acento); color: #1a0b2a; font-weight: 600; cursor: pointer;
 }
 footer button:disabled { opacity: .5; }
-
-/* Marioneta en canvas: el movimiento lo hace puppet.js */
-.personaje, .escenario.pensando .personaje, .escenario.hablando .personaje { animation: none; }
-.personaje canvas {
-  height: 100%; width: auto; aspect-ratio: 1;
-  -webkit-mask-image: linear-gradient(#000 80%, transparent);
-  mask-image: linear-gradient(#000 80%, transparent);
-}

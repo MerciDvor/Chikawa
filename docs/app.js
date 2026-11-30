@@ -47,7 +47,7 @@ function iniciarAudio() {
   } catch (e) {}
 }
 
-// El avatar "late" con el volumen de la voz
+// La boca del avatar sigue el volumen de la voz
 function seguirVoz(audio) {
   try {
     if (!ctxAudio) return;
