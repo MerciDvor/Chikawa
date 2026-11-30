@@ -1,5 +1,5 @@
 // ⚠️ Cambia esta URL por la de tu backend (Render, Railway, Replit...). Sin barra final.
-const API_URL = "http://localhost:8000";
+const API_URL = "https://chikawa.onrender.com";
 
 const chat = document.getElementById("chat");
 const texto = document.getElementById("texto");
