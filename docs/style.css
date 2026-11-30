@@ -3,7 +3,7 @@
   --panel: #15101f;
   --texto: #f1ecf8;
   --suave: #9b90ad;
-  --acento: #c77dff;
+  --acento: #f2a0b0;
   --usuario: #3b2a5a;
 }
 * { box-sizing: border-box; }
@@ -31,7 +31,7 @@ header {
 .escenario.compacto { height: 90px; }
 .halo {
   position: absolute; width: 62%; max-width: 320px; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle, rgba(199,125,255,.38), transparent 65%);
+  background: radial-gradient(circle, rgba(242,160,176,.40), transparent 65%);
   animation: halo 5s ease-in-out infinite;
 }
 .personaje {
@@ -100,3 +100,11 @@ footer button {
   background: var(--acento); color: #1a0b2a; font-weight: 600; cursor: pointer;
 }
 footer button:disabled { opacity: .5; }
+
+/* Marioneta en canvas: el movimiento lo hace puppet.js */
+.personaje, .escenario.pensando .personaje, .escenario.hablando .personaje { animation: none; }
+.personaje canvas {
+  height: 100%; width: auto; aspect-ratio: 1;
+  -webkit-mask-image: linear-gradient(#000 80%, transparent);
+  mask-image: linear-gradient(#000 80%, transparent);
+}

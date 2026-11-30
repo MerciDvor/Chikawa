@@ -19,8 +19,18 @@ let animTimer = null;
 
 // ── Animación del avatar ──
 function estadoAvatar(est) {
+  Hana.estado(est);
   escenario.classList.remove("pensando", "hablando");
   if (est) escenario.classList.add(est);
+}
+
+function expresionDe(t) {
+  if (/😉|😏/.test(t)) return "picara";
+  if (/😡|😠|🙄|molest|ofendid/i.test(t)) return "molesta";
+  if (/😢|😭|😔|lo siento|triste/i.test(t)) return "triste";
+  if (/😮|😱|😲|¡qué|vaya/i.test(t)) return "sorprendida";
+  if (/😊|😄|😁|😆|🙂|😅|jaj/i.test(t)) return "feliz";
+  return "neutral";
 }
 
 function hablarTemporizado(t) {
@@ -52,12 +62,12 @@ function seguirVoz(audio) {
       let suma = 0;
       for (let i = 0; i < datos.length; i++) suma += datos[i];
       const nivel = Math.min(1, suma / datos.length / 90);
-      escenario.style.setProperty("--voz", nivel.toFixed(2));
+      Hana.voz(nivel);
       rafVoz = requestAnimationFrame(paso);
     };
     const parar = () => {
       cancelAnimationFrame(rafVoz);
-      escenario.style.setProperty("--voz", "0");
+      Hana.voz(null);
     };
     audio.addEventListener("play", () => { cancelAnimationFrame(rafVoz); paso(); });
     audio.addEventListener("ended", parar);
@@ -125,6 +135,7 @@ async function mandar() {
     const datos = await r.json();
     historial.push({ role: "assistant", content: datos.respuesta });
     pintar("assistant", datos.respuesta);
+    Hana.expresion(expresionDe(datos.respuesta));
     guardar("hana_historial", historial.slice(-40));
     hablar(datos.respuesta);
   } catch (e) {
