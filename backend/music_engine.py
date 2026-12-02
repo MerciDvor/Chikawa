@@ -65,8 +65,11 @@ class HanaMusicEngine:
 
             return resultados
 
-        except Exception as error:
-            print("[HANA MUSIC SEARCH]", type(error).__name__)
+                except Exception as error:
+            print(
+                f"[HANA MUSIC SEARCH] {type(error).__name__}: {error}",
+                flush=True
+            )
             return []
 
     async def resolver(self, url: str):
