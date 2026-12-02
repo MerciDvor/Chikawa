@@ -32,20 +32,29 @@ class HanaMusicEngine:
         if not consulta:
             return []
 
+        limite = min(max(int(limite), 1), 15)
+
         opciones = {
             "quiet": True,
             "no_warnings": True,
             "skip_download": True,
             "noplaylist": True,
             "default_search": "ytsearch",
+            "extract_flat": True,
+            "socket_timeout": 20,
+            "retries": 2,
         }
 
         try:
             with yt_dlp.YoutubeDL(opciones) as ydl:
                 datos = ydl.extract_info(
-                    f"ytsearch{min(max(limite, 1), 15)}:{consulta}",
+                    f"ytsearch{limite}:{consulta}",
                     download=False,
                 )
+
+            if not datos:
+                print("[HANA MUSIC SEARCH] YouTube no devolvió datos.", flush=True)
+                return []
 
             resultados = []
 
@@ -53,27 +62,43 @@ class HanaMusicEngine:
                 if not item:
                     continue
 
+                video_id = item.get("id")
+                fuente = item.get("webpage_url")
+
+                if not fuente and video_id:
+                    fuente = f"https://www.youtube.com/watch?v={video_id}"
+
                 resultados.append({
-                    "id": item.get("id"),
-                    "titulo": item.get("title", "Sin título"),
-                    "artista": item.get("artist")
-                        or item.get("uploader", "Desconocido"),
+                    "id": video_id,
+                    "titulo": item.get("title") or "Sin título",
+                    "artista": (
+                        item.get("artist")
+                        or item.get("uploader")
+                        or item.get("channel")
+                        or "Desconocido"
+                    ),
                     "duracion": item.get("duration"),
                     "miniatura": item.get("thumbnail"),
-                    "fuente": item.get("webpage_url"),
+                    "fuente": fuente,
                 })
+
+            print(
+                f"[HANA MUSIC SEARCH] Consulta: {consulta!r} | "
+                f"Resultados: {len(resultados)}",
+                flush=True,
+            )
 
             return resultados
 
-                except Exception as error:
+        except Exception as error:
             print(
                 f"[HANA MUSIC SEARCH] {type(error).__name__}: {error}",
-                flush=True
+                flush=True,
             )
             return []
 
     async def resolver(self, url: str):
-        if not url.startswith("https://"):
+        if not isinstance(url, str) or not url.startswith("https://"):
             raise ValueError("Solo se admiten fuentes HTTPS.")
 
         opciones = {
@@ -82,6 +107,8 @@ class HanaMusicEngine:
             "skip_download": True,
             "format": "bestaudio/best",
             "noplaylist": True,
+            "socket_timeout": 20,
+            "retries": 2,
         }
 
         def extraer():
@@ -89,6 +116,9 @@ class HanaMusicEngine:
                 return ydl.extract_info(url, download=False)
 
         datos = await asyncio.to_thread(extraer)
+
+        if not datos:
+            raise RuntimeError("No se pudo obtener información del audio.")
 
         formatos = datos.get("requested_formats") or []
         formato = formatos[0] if formatos else datos
@@ -117,8 +147,11 @@ class HanaMusicEngine:
                     if archivo.is_file():
                         archivo.unlink()
                         eliminados += 1
-            except OSError:
-                pass
+            except OSError as error:
+                print(
+                    f"[HANA MUSIC CLEANUP] {error}",
+                    flush=True,
+                )
 
         return eliminados
 
