@@ -5,7 +5,7 @@
 "use strict";
 
 // Backend y frontend alojados en el mismo servicio.
-const API_URL = "";
+const API_URL = "https://chikawa.onrender.com";
 
 const chat = document.getElementById("chat");
 const texto = document.getElementById("texto");
